@@ -10,6 +10,64 @@ namespace Kanboard\Controller;
  */
 class ExportController extends BaseController
 {
+    /** Show contribution scores for completed tasks in a date range. */
+    public function contributions()
+    {
+        $this->progressReport('contributions');
+    }
+
+    /** Preview and download the project progress report. */
+    public function progress()
+    {
+        $this->progressReport('progress');
+    }
+
+    private function progressReport($mode)
+    {
+        $project = $this->getProject();
+        $values = array(
+            'project_id' => $project['id'],
+            'from' => date('Y-m-01'),
+            'to' => date('Y-m-d'),
+        );
+        $errors = array();
+        $report = null;
+
+        if ($this->request->isPost()) {
+            $this->checkCSRFForm();
+            $values['from'] = trim((string) $this->request->getRawValue('from'));
+            $values['to'] = trim((string) $this->request->getRawValue('to'));
+        }
+
+        $fromTimestamp = $this->dateParser->getTimestamp($values['from']);
+        $toTimestamp = $this->dateParser->getTimestamp($values['to']);
+        if ($fromTimestamp <= 0 || $toTimestamp <= 0) {
+            $errors[] = t('Please enter valid report dates.');
+        } else {
+            $from = strtotime(date('Y-m-d', $fromTimestamp));
+            $toExclusive = strtotime('+1 day', strtotime(date('Y-m-d', $toTimestamp)));
+            if ($from >= $toExclusive) {
+                $errors[] = t('The start date must not be later than the end date.');
+            } else {
+                $report = $this->projectProgressReportModel->getReport($project['id'], $from, $toExclusive);
+                if ($this->request->isPost() && $this->request->getRawValue('download') === '1') {
+                    $this->response->withFileDownload('tien-do-du-an-'.$project['id'].'-'.date('Y-m-d').'.csv');
+                    $this->response->csv($this->projectProgressReportModel->getCsvRows($project, $report), $this->request->getRawValue('bom') === '1');
+                    return;
+                }
+            }
+        }
+
+        $this->response->html($this->helper->layout->app('export/progress', array(
+            'values' => $values,
+            'errors' => $errors,
+            'project' => $project,
+            'report' => $report,
+            'mode' => $mode,
+            'title' => $mode === 'contributions' ? t('Contribution scores') : t('Project progress report'),
+        )));
+    }
+
     /**
      * Common export method
      *

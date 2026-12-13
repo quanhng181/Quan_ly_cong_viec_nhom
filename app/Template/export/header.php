@@ -1,6 +1,12 @@
 <div class="page-header">
     <h2><?= $this->text->e($project['name']) ?> &gt; <?= $title ?></h2>
     <ul>
+        <li <?= $this->app->checkMenuSelection('ExportController', 'contributions') ?>>
+            <?= $this->url->link(t('Contribution scores'), 'ExportController', 'contributions', array('project_id' => $project['id'])) ?>
+        </li>
+        <li <?= $this->app->checkMenuSelection('ExportController', 'progress') ?>>
+            <?= $this->url->link(t('Project progress report'), 'ExportController', 'progress', array('project_id' => $project['id'])) ?>
+        </li>
         <li <?= $this->app->checkMenuSelection('ExportController', 'tasks') ?>>
             <?= $this->modal->replaceLink(t('Tasks'), 'ExportController', 'tasks', array('project_id' => $project['id'])) ?>
         </li>

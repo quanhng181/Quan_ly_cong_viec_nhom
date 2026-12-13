@@ -57,6 +57,7 @@ class ClassProvider implements ServiceProviderInterface
             'ProjectDailyColumnStatsModel',
             'ProjectDailyStatsModel',
             'ProjectPermissionModel',
+            'ProjectProgressReportModel',
             'ProjectNotificationModel',
             'ProjectMetadataModel',
             'ProjectGroupRoleModel',
