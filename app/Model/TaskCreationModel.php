@@ -30,7 +30,8 @@ class TaskCreationModel extends Base
         }
 
         $this->prepare($values);
-
+        $approvalColumns = $this->taskApprovalModel->columns($values['project_id']);
+        if (in_array((int)$values['column_id'], [$approvalColumns['pending'], $approvalColumns['done']], true)) return 0;
         if (! $this->taskModel->hasValidProjectReferences($values['project_id'], $values)) {
             return 0;
         }

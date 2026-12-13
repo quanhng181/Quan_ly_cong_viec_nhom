@@ -89,6 +89,7 @@ class ClassProvider implements ServiceProviderInterface
             'TaskPositionModel',
             'TaskReorderModel',
             'TaskStatusModel',
+            'TaskApprovalModel',
             'TaskTagModel',
             'TaskMetadataModel',
             'ThemeModel',

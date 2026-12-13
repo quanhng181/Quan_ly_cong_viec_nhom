@@ -124,6 +124,9 @@ class TaskPositionModel extends Base
             return false;
         }
 
+        if (!$this->taskApprovalModel->canMove($task, $column_id)) {
+        return false;
+}
         return $this->taskModel->hasValidProjectReferences($project_id, array(
             'column_id' => $column_id,
             'swimlane_id' => $swimlane_id,

@@ -45,6 +45,11 @@ class TaskStatusModel extends Base
      */
     public function close($task_id)
     {
+        $task = $this->taskFinderModel->getById($task_id);
+
+        if (empty($task) || ! $this->taskApprovalModel->canClose($task)) {
+        return false;
+    }
         $this->subtaskStatusModel->closeAll($task_id);
         return $this->changeStatus($task_id, TaskModel::STATUS_CLOSED, time(), TaskModel::EVENT_CLOSE);
     }

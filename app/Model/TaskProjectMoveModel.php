@@ -25,9 +25,12 @@ class TaskProjectMoveModel extends TaskDuplicationModel
     public function moveToProject($task_id, $project_id, $swimlane_id = null, $column_id = null, $category_id = null, $owner_id = null)
     {
         $task = $this->taskFinderModel->getById($task_id);
+        if (empty($task) || $this->taskApprovalModel->state($task_id)['status'] !== 'not_submitted') return false;
         $values = $this->prepare($project_id, $swimlane_id, $column_id, $category_id, $owner_id, $task);
 
         $this->checkDestinationProjectValues($values);
+        $cols = $this->taskApprovalModel->columns($project_id);
+        if (in_array((int)$values['column_id'], [$cols['pending'], $cols['done']], true)) return false;
         $this->tagDuplicationModel->syncTaskTagsToAnotherProject($task_id, $project_id);
 
         if ($this->db->table(TaskModel::TABLE)->eq('id', $task_id)->update($values)) {

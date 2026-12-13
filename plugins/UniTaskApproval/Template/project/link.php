@@ -1,0 +1,1 @@
+<?php if ($this->approval->manager($project['id'])): ?><li><?= $this->url->link('Cài đặt nghiệm thu','ApprovalController','settings',['plugin'=>'UniTaskApproval','project_id'=>$project['id']]) ?></li><?php endif ?>

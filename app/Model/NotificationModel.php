@@ -50,6 +50,22 @@ class NotificationModel extends Base
      */
     public function getTitleWithoutAuthor($eventName, array $eventData)
     {
+        if ($eventName === 'unitask.approval') {
+    $taskId = (int) ($eventData['task']['id'] ?? 0);
+    $status = $eventData['status'] ?? '';
+    $reason = trim((string) ($eventData['reason'] ?? ''));
+
+    $labels = $this->taskApprovalModel->labels();
+    $statusText = $labels[$status] ?? $status;
+
+    $title = 'Nghiệm thu task #' . $taskId . ': ' . $statusText;
+
+    if ($status === 'changes_requested' && $reason !== '') {
+        $title .= ' - Lý do: ' . $reason;
+    }
+
+    return htmlspecialchars($title, ENT_QUOTES, 'UTF-8');
+}
         foreach ($this->getIteratorBuilder() as $builder) {
             $title = $builder->buildTitleWithoutAuthor($eventName, $eventData);
 

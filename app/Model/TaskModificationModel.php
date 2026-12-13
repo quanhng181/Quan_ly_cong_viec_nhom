@@ -27,6 +27,9 @@ class TaskModificationModel extends Base
         if (empty($task)) {
             return false;
         }
+        if (isset($values['is_active']) && (int)$values['is_active'] === 0 && !$this->taskApprovalModel->canClose($task)) return false;
+        if (isset($values['column_id']) && !$this->taskApprovalModel->canMove($task,$values['column_id'])) return false;
+        if (in_array($this->taskApprovalModel->state($task['id'])['status'], ['pending','approved'], true)) return false;
 
         if (isset($values['project_id']) && (int) $values['project_id'] !== (int) $task['project_id']) {
             return false;
